@@ -2,12 +2,17 @@
 
 **Score the hype, show the evidence.**
 
-HypeMeter is an AI agent that fact-checks corporate claims. Paste any public
-claim — an IR statement, an earnings line, a press-release quote — and the agent
-gathers live, publicly observable web evidence through **Bright Data** and
-computes a **Hype Score (0–100)**: the measurable gap between what a company
-*says* and what the public web actually *shows*. Every score links back to its
+HypeMeter is an AI-assisted research prototype for assessing corporate claims.
+Paste a public claim — an IR statement, an earnings line, or a press-release
+quote — and the agent compares it with publicly observable web evidence.
+When live mode is configured, evidence is retrieved through **Bright Data**;
+the app then computes a **Hype Score (0–100)** and links the result to its
 sources.
+
+**Important:** the checked-in `.env.example` defaults to
+`USE_MOCK_EVIDENCE=true`. In that mode the evidence connector returns mock
+records, not live search results. See [Evidence modes](#evidence-modes) before
+presenting a run as a live-source demonstration.
 
 > Built solo in five days for the **Web Data UNLOCKED Hackathon**
 > (Bright Data × NativelyAI × lablab.ai) — Track 2: Finance & Market Intelligence.
@@ -45,11 +50,11 @@ Claim ─▶ Gemini agent ──(Function Calling)──▶ Bright Data SERP API
 3. It cross-references the gathered numbers against the claim and computes a
    transparent Hype Score with a visible formula.
 
-**Example.** Tesla's *"hiring 3,000 AI engineers"* claim scores
-**60 / Partially Supported** — against **174+** observable open AI engineering
-roles, a real and transparent gap. It works on history too: run it on
-WeWork (2019) or Nikola (2020) and it flags the same gaps the market discovered
-far too late.
+**Illustrative output.** A sample Tesla hiring-claim analysis demonstrates how
+the UI contrasts a claim with the evidence items returned by the configured
+provider. Treat saved examples as demonstration data, not as current hiring
+counts or a verified finding about a company; results change with the query,
+source coverage and retrieval time.
 
 ## Tech stack
 
@@ -74,13 +79,43 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Environment variables
 
-| Variable                | Purpose                                                          |
-| ----------------------- | --------------------------------------------------------------- |
-| `BRIGHT_DATA_API_TOKEN` | Bright Data API token                                           |
-| `BRIGHT_DATA_SERP_ZONE` | Bright Data SERP API zone name                                  |
-| `GEMINI_API_KEY`        | Google Gemini API key                                           |
-| `DATABASE_URL`          | Neon PostgreSQL connection string                               |
-| `USE_MOCK_EVIDENCE`     | `true` to use mock evidence without live Bright Data calls (dev) |
+| Variable | When it is needed |
+| --- | --- |
+| `GEMINI_API_KEY` | Required for Gemini claim analysis in both modes |
+| `DATABASE_URL` | Required to persist and load analysis records in Neon |
+| `USE_MOCK_EVIDENCE` | Set to `true` for local mock evidence; the checked-in example defaults to `true` |
+| `BRIGHT_DATA_API_TOKEN` | Required only for live evidence retrieval |
+| `BRIGHT_DATA_SERP_ZONE` | Required only for live evidence retrieval |
+
+
+## Evidence modes
+
+### Mock mode (default for local setup)
+
+`USE_MOCK_EVIDENCE=true` makes `lib/brightdata.ts` return mock evidence
+without contacting Bright Data. The connector also falls back to mock evidence
+when the Bright Data token is absent. This mode is useful for demonstrating the
+claim-analysis flow without consuming scraping credits, but its evidence must
+not be described as live or independently verified.
+
+### Live evidence mode
+
+Set `USE_MOCK_EVIDENCE=false` and provide both
+`BRIGHT_DATA_API_TOKEN` and `BRIGHT_DATA_SERP_ZONE`. Requests then reach the
+Bright Data SERP API and may incur provider usage charges. Confirm that the
+zone is enabled and authorized before a live demo.
+
+### Demo availability
+
+This repository does not currently document a public hosted demo URL. The
+reproducible review path is the local mock mode; a live-source demo requires
+valid external credentials and should be labeled accordingly.
+
+## Automated checks
+
+GitHub Actions runs `npm ci`, `npm run lint` and `npm run build` for pushes
+and pull requests. The build job uses mock mode and placeholder build-time
+values; it does not validate real Gemini, Neon or Bright Data credentials.
 
 ## Project structure
 
