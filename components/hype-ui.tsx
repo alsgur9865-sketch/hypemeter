@@ -101,8 +101,13 @@ export function useCountUp(
     tick();
   }, [target, duration, delay]);
   useEffect(() => {
-    run();
-    return () => clearTimeout(timer.current);
+    // Defer the initial state change until the next paint instead of updating
+    // React state synchronously while the effect is running.
+    const frame = requestAnimationFrame(run);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer.current);
+    };
   }, [run]);
   return { value, done, replay: run };
 }
