@@ -29,7 +29,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Lint
-        run: npm run lint
+        run: npm run lint -- --format json --output-file eslint-report.json
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hypemeter-eslint-report
+          path: eslint-report.json
+          if-no-files-found: ignore
 
   build:
     runs-on: ubuntu-latest
